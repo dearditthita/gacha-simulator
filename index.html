@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✦ Gacha Drop Rate Simulator ✦</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ─── Variables ─── */
+:root {
+  --bg:      #FFF5FA;
+  --bg2:     #FFF0F8;
+  --pink:    #FF8FAB;
+  --purple:  #C084FC;
+  --blue:    #7DD3FC;
+  --yellow:  #FDE047;
+  --mint:    #6EE7B7;
+  --text:    #5C3A6B;
+  --text2:   #9B72B0;
+  --border:  rgba(192,132,252,0.3);
+}
+
+/* ─── Reset ─── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+button { cursor: pointer; font-family: inherit; }
+
+/* ─── Body ─── */
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(circle, rgba(192,132,252,0.06) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: var(--text);
+  font-family: 'Mitr', sans-serif;
+  min-height: 100vh;
+  padding-bottom: 60px;
+}
+
+/* ─── Keyframes ─── */
+@keyframes pixel-float {
+  0%,100% { transform: translateY(0px); }
+  50%      { transform: translateY(-6px); }
+}
+@keyframes sparkle-blink {
+  0%,100% { opacity: 1; transform: scale(1) rotate(0deg); }
+  50%      { opacity: 0.6; transform: scale(1.3) rotate(45deg); }
+}
+@keyframes shimmer-pass {
+  from { transform: translateX(-100%) skewX(-15deg); }
+  to   { transform: translateX(250%) skewX(-15deg); }
+}
+@keyframes fade-slide-in {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes bar-grow {
+  from { width: 0 !important; }
+}
+@keyframes pop-in {
+  0%   { transform: scale(0.8); opacity: 0; }
+  60%  { transform: scale(1.05); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes pity-pulse {
+  0%,100% { box-shadow: 0 4px 20px rgba(253,224,71,0.2); }
+  50%     { box-shadow: 0 4px 32px rgba(253,224,71,0.8), 0 0 0 4px rgba(253,224,71,0.3); }
+}
+@keyframes slide-in-left {
+  from { opacity: 0; transform: translateX(-16px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* ─── Pixel Art decorations ─── */
+.pixel-art { position: absolute; pointer-events: none; }
+.pixel-art::before {
+  content: '';
+  display: block;
+  width: 4px;
+  height: 4px;
+  background: transparent;
+}
+
+/* Star — top right */
+.pixel-star { top: 14px; right: 44px; animation: sparkle-blink 2.5s ease infinite; }
+.pixel-star::before {
+  box-shadow:
+    8px 0   0 0 #FDE047,
+    0   8px 0 0 #FDE047, 4px 8px 0 0 #FDE047, 8px 8px 0 0 #FDE047, 12px 8px 0 0 #FDE047, 16px 8px 0 0 #FDE047,
+    4px 4px 0 0 #FDE047, 8px 4px 0 0 #FDE047, 12px 4px 0 0 #FDE047,
+    8px 16px 0 0 #FDE047,
+    4px 12px 0 0 #FDE047, 12px 12px 0 0 #FDE047;
+}
+
+/* Heart — left */
+.pixel-heart { top: 24px; left: 44px; animation: pixel-float 3s ease infinite; }
+.pixel-heart::before {
+  box-shadow:
+    4px 0   0 0 #FF8FAB, 12px 0   0 0 #FF8FAB,
+    0   4px 0 0 #FF8FAB,  4px 4px 0 0 #FF8FAB,  8px 4px 0 0 #FF8FAB, 12px 4px 0 0 #FF8FAB, 16px 4px 0 0 #FF8FAB,
+    0   8px 0 0 #FF8FAB,  4px 8px 0 0 #FF8FAB,  8px 8px 0 0 #FF8FAB, 12px 8px 0 0 #FF8FAB, 16px 8px 0 0 #FF8FAB,
+    4px 12px 0 0 #FF8FAB, 8px 12px 0 0 #FF8FAB, 12px 12px 0 0 #FF8FAB,
+    8px 16px 0 0 #FF8FAB;
+}
+
+/* Flower — right inner */
+.pixel-flower { top: 52px; right: 84px; animation: pixel-float 3.5s ease infinite; animation-delay: 0.8s; }
+.pixel-flower::before {
+  box-shadow:
+    8px 0   0 0 #C084FC,
+    4px 4px 0 0 #FDE047, 8px 4px 0 0 #C084FC, 12px 4px 0 0 #FDE047,
+    0   8px 0 0 #C084FC, 4px 8px 0 0 #FDE047, 8px 8px 0 0 #FDE047, 12px 8px 0 0 #FDE047, 16px 8px 0 0 #C084FC,
+    4px 12px 0 0 #FDE047, 8px 12px 0 0 #C084FC, 12px 12px 0 0 #FDE047,
+    8px 16px 0 0 #C084FC;
+}
+
+/* Diamond — scatter */
+.pixel-diamond { top: 116px; right: 22px; animation: sparkle-blink 3s ease infinite; animation-delay: 0.5s; }
+.pixel-diamond::before {
+  box-shadow:
+    8px 0   0 0 #7DD3FC,
+    4px 4px 0 0 #7DD3FC, 8px 4px 0 0 #B9E9FF, 12px 4px 0 0 #7DD3FC,
+    0   8px 0 0 #7DD3FC, 4px 8px 0 0 #B9E9FF,  8px 8px 0 0 #7DD3FC, 12px 8px 0 0 #B9E9FF, 16px 8px 0 0 #7DD3FC,
+    4px 12px 0 0 #7DD3FC, 8px 12px 0 0 #B9E9FF, 12px 12px 0 0 #7DD3FC,
+    8px 16px 0 0 #7DD3FC;
+}
+
+/* Sparkles scatter */
+.pixel-sp1 { top: 32px; left: 46%; animation: sparkle-blink 2s ease infinite; animation-delay: 0.3s; }
+.pixel-sp1::before {
+  box-shadow:
+    8px 0   0 0 #FFFFFF,
+    0   8px 0 0 #FDE047, 4px 8px 0 0 #FFFFFF, 8px 8px 0 0 #FDE047, 12px 8px 0 0 #FFFFFF, 16px 8px 0 0 #FDE047,
+    8px 16px 0 0 #FFFFFF;
+}
+.pixel-sp2 { top: 56px; left: 62%; animation: sparkle-blink 2.8s ease infinite; animation-delay: 1.2s; }
+.pixel-sp2::before {
+  box-shadow:
+    4px 0   0 0 #FFFFFF,
+    0   4px 0 0 #FDE047, 4px 4px 0 0 #FFFFFF, 8px 4px 0 0 #FDE047,
+    4px 8px 0 0 #FFFFFF;
+}
+.pixel-sp3 { top: 18px; left: 28%; animation: sparkle-blink 3.2s ease infinite; animation-delay: 0.7s; }
+.pixel-sp3::before {
+  box-shadow:
+    4px 0   0 0 #FFD6E8,
+    0   4px 0 0 #FFD6E8, 4px 4px 0 0 #FF8FAB, 8px 4px 0 0 #FFD6E8,
+    4px 8px 0 0 #FFD6E8;
+}
+
+/* ─── Header ─── */
+header {
+  background: linear-gradient(135deg, #FFF0F8 0%, #F5E8FF 50%, #E8F5FF 100%);
+  border-bottom: 3px solid rgba(192,132,252,0.4);
+  padding: 32px 24px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.header-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.title-text {
+  font-family: 'Nunito', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #FF8FAB, #C084FC, #7DD3FC);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.title-sparkle {
+  display: inline-block;
+  font-family: 'Nunito', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, #FF8FAB, #C084FC, #7DD3FC);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.title-sparkle.s1 { animation: sparkle-blink 2s ease infinite; }
+.title-sparkle.s2 { animation: sparkle-blink 2s ease infinite; animation-delay: 0.4s; }
+.header-subtitle {
+  font-family: 'Mitr', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: var(--text2);
+  margin-top: 6px;
+}
+
+/* ─── Container ─── */
+.main-container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 28px 20px 0;
+}
+
+/* ─── Cards ─── */
+.card {
+  background: #FFFFFF;
+  border: 1.5px solid var(--border);
+  border-radius: 18px;
+  box-shadow: 0 4px 20px rgba(192,132,252,0.12);
+  padding: 22px 26px;
+  margin-bottom: 18px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(192,132,252,0.18); }
+
+.card-title {
+  font-family: 'Nunito', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: var(--text);
+  padding-left: 12px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.card.accent-pink   .card-title { border-left: 4px solid var(--pink); }
+.card.accent-purple .card-title { border-left: 4px solid var(--purple); }
+.card.accent-blue   .card-title { border-left: 4px solid var(--blue); }
+.card.accent-yellow .card-title { border-left: 4px solid var(--yellow); }
+.card.accent-mint   .card-title { border-left: 4px solid var(--mint); }
+
+/* ─── Rate Settings ─── */
+.rate-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.rate-item { display: flex; flex-direction: column; gap: 7px; }
+.rate-label {
+  display: flex; align-items: center; gap: 6px;
+  font-family: 'Nunito', sans-serif; font-size: 0.82rem; font-weight: 700; color: var(--text2);
+}
+.rate-input-wrap { position: relative; display: flex; align-items: center; }
+.rate-input-wrap input { width: 100%; padding-right: 28px; text-align: right; }
+.rate-input-wrap .pct {
+  position: absolute; right: 10px;
+  color: var(--text2); font-family: 'Nunito', sans-serif; font-size: 0.85rem; pointer-events: none;
+}
+.rate-bar-wrap { height: 10px; border-radius: 5px; background: #F0E8FF; overflow: hidden; margin-top: 3px; }
+.rate-bar { height: 100%; border-radius: 5px; transition: width 0.6s ease-out; }
+.bar-ssr { background: var(--yellow); }
+.bar-sr  { background: var(--purple); }
+.bar-r   { background: var(--blue); }
+.bar-n   { background: #C4B5FD; }
+
+.rate-total {
+  font-family: 'Nunito', sans-serif; font-size: 0.92rem; font-weight: 700;
+  text-align: right; color: var(--text); margin-top: 2px;
+}
+.rate-total.ok  { color: #059669; }
+.rate-total.bad { color: #BE185D; }
+
+/* ─── Badges ─── */
+.badge {
+  display: inline-block;
+  font-family: 'Nunito', sans-serif; font-size: 0.78rem; font-weight: 800;
+  padding: 3px 10px; border-radius: 6px; white-space: nowrap;
+}
+.badge-ssr { background: #FFFBE6; color: #92660A; border: 2px solid #FDE047; box-shadow: 2px 2px 0 #FDE047; }
+.badge-sr  { background: #F5EEFF; color: #6B21A8; border: 2px solid #C084FC; box-shadow: 2px 2px 0 #C084FC; }
+.badge-r   { background: #EFF9FF; color: #0369A1; border: 2px solid #7DD3FC; box-shadow: 2px 2px 0 #7DD3FC; }
+.badge-n   { background: #F5F0FF; color: #6B7280; border: 2px solid #C4B5FD; box-shadow: 2px 2px 0 #C4B5FD; }
+
+/* ─── Inputs ─── */
+input[type="text"], input[type="number"], select {
+  background: #FAFAFA;
+  border: 1.5px solid rgba(192,132,252,0.35);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: 'Mitr', sans-serif;
+  font-weight: 400;
+  font-size: 0.92rem;
+  padding: 9px 13px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  width: 100%;
+}
+input[type="text"]:focus, input[type="number"]:focus, select:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px rgba(192,132,252,0.15);
+}
+select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239B72B0' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 34px;
+}
+
+/* ─── Buttons ─── */
+.btn {
+  font-family: 'Nunito', sans-serif; font-size: 0.88rem; font-weight: 700;
+  border-radius: 12px; padding: 9px 18px;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+  position: relative; overflow: hidden; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
+}
+.btn:active:not(:disabled) { transform: translateY(1px) scale(0.98) !important; }
+
+.btn-primary {
+  background: linear-gradient(135deg, #FF8FAB, #C084FC);
+  color: white; border: none; padding: 11px 28px; font-size: 0.95rem;
+  box-shadow: 0 4px 12px rgba(192,132,252,0.35), 3px 3px 0 rgba(192,132,252,0.5);
+}
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(192,132,252,0.45), 3px 3px 0 rgba(192,132,252,0.5);
+}
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-add {
+  background: white; border: 2px solid var(--blue); color: #0369A1;
+  box-shadow: 2px 2px 0 var(--blue);
+}
+.btn-add:hover { background: #EFF9FF; transform: translateY(-1px); }
+
+.btn-delete { background: white; border: 2px solid var(--pink); color: #BE185D; box-shadow: 2px 2px 0 var(--pink); padding: 6px 12px; font-size: 0.78rem; }
+.btn-delete:hover { background: #FFF0F5; transform: translateY(-1px); }
+
+.btn-edit { background: white; border: 2px solid var(--yellow); color: #92660A; box-shadow: 2px 2px 0 var(--yellow); padding: 6px 12px; font-size: 0.78rem; }
+.btn-edit:hover { background: #FFFDE6; transform: translateY(-1px); }
+
+.btn-save { background: white; border: 2px solid var(--mint); color: #065F46; box-shadow: 2px 2px 0 var(--mint); padding: 6px 12px; font-size: 0.78rem; }
+.btn-save:hover { background: #ECFDF5; }
+
+.btn-cancel { background: white; border: 2px solid #E2D8F0; color: var(--text2); box-shadow: 2px 2px 0 #E2D8F0; padding: 6px 12px; font-size: 0.78rem; }
+.btn-cancel:hover { background: #F5F0FF; }
+
+.btn-export {
+  background: linear-gradient(135deg, #6EE7B7, #34D399); color: #065F46; border: none;
+  box-shadow: 0 4px 12px rgba(110,231,183,0.35), 3px 3px 0 rgba(52,211,153,0.5);
+}
+.btn-export:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(110,231,183,0.45), 3px 3px 0 rgba(52,211,153,0.5); }
+
+.btn-shimmer {
+  position: absolute; inset: 0; width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+  animation: shimmer-pass 0.6s ease forwards; pointer-events: none;
+}
+
+/* ─── Item Pool ─── */
+.add-item-row {
+  display: grid; grid-template-columns: 1fr 120px auto;
+  gap: 10px; align-items: end; margin-bottom: 18px;
+}
+
+/* ─── Table ─── */
+.table-wrapper { overflow-x: auto; border-radius: 12px; border: 1px solid rgba(192,132,252,0.15); }
+table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+thead { background: linear-gradient(90deg, #FFF0F8, #F5EEFF); }
+th {
+  font-family: 'Nunito', sans-serif; font-size: 0.74rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.06em; color: var(--text2);
+  padding: 10px 14px; text-align: left; white-space: nowrap;
+}
+td { padding: 10px 14px; border-bottom: 1px solid rgba(192,132,252,0.12); vertical-align: middle; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: #FFF5FD; }
+.td-num { font-family: 'Nunito', sans-serif; font-size: 0.8rem; color: var(--text2); font-weight: 600; }
+.td-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.empty-state { text-align: center; color: var(--text2); font-family: 'Mitr', sans-serif; font-size: 0.88rem; padding: 28px 0; }
+
+/* Inline edit */
+.edit-inputs { display: flex; gap: 8px; align-items: center; }
+.edit-inputs input { flex: 1; min-width: 100px; }
+.edit-inputs select { width: 110px; flex-shrink: 0; }
+
+/* ─── Simulate ─── */
+.sim-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 14px; align-items: end; }
+.sim-field label { display: block; font-family: 'Mitr', sans-serif; font-size: 0.82rem; color: var(--text2); margin-bottom: 6px; }
+
+/* ─── Error ─── */
+.error-box {
+  display: none;
+  background: #FFF0F5; border: 1.5px solid #FF8FAB; border-radius: 10px;
+  color: #BE185D; font-family: 'Mitr', sans-serif; font-size: 0.88rem;
+  padding: 10px 16px; margin-bottom: 14px; line-height: 1.6;
+}
+.error-box.show { display: block; }
+
+/* ─── Result ─── */
+.result-section { display: block; }
+.result-empty {
+  padding: 40px 20px; text-align: center;
+  background: #F9F0FF; border-radius: 14px;
+  margin-bottom: 4px;
+}
+.result-empty-pixel {
+  display: inline-block; margin-bottom: 14px;
+}
+.result-empty-pixel::before {
+  content: '';
+  display: block;
+  width: 6px; height: 6px;
+  background: transparent;
+  box-shadow:
+    12px 0   0 0 #FDE047,
+    0   12px 0 0 #FDE047, 6px 12px 0 0 #FDE047, 12px 12px 0 0 #FDE047, 18px 12px 0 0 #FDE047, 24px 12px 0 0 #FDE047,
+    6px 6px 0 0 #FDE047,  12px 6px 0 0 #FDE047, 18px 6px 0 0 #FDE047,
+    12px 24px 0 0 #FDE047,
+    6px 18px 0 0 #FDE047, 18px 18px 0 0 #FDE047;
+  animation: sparkle-blink 2.2s ease infinite;
+}
+.result-empty-title {
+  font-family: 'Nunito', sans-serif; font-size: 1.05rem; font-weight: 800;
+  color: var(--purple); margin-bottom: 6px;
+}
+.result-empty-sub {
+  font-family: 'Mitr', sans-serif; font-size: 0.84rem; color: var(--text2);
+}
+.result-content { display: none; }
+.result-section.show .result-empty  { display: none; }
+.result-section.show .result-content { display: block; animation: fade-slide-in 0.4s ease-out; }
+.export-section { display: none; }
+.export-section.show { display: block; }
+
+.stat-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 18px; }
+.stat-card {
+  background: linear-gradient(135deg, #FFF5FA, #F5EEFF);
+  border: 1.5px solid var(--border); border-radius: 14px;
+  padding: 14px 16px; text-align: center;
+  animation: pop-in 0.35s ease both;
+}
+.stat-card:nth-child(2) { animation-delay: 0.05s; }
+.stat-card:nth-child(3) { animation-delay: 0.10s; }
+.stat-card:nth-child(4) { animation-delay: 0.15s; }
+.stat-icon { font-size: 1.4rem; margin-bottom: 4px; }
+.stat-value { font-family: 'Nunito', sans-serif; font-size: 1.5rem; font-weight: 800; color: var(--text); }
+.stat-label { font-family: 'Mitr', sans-serif; font-size: 0.76rem; color: var(--text2); margin-top: 2px; }
+
+.roll-breakdown { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+.breakdown-chip {
+  background: #F5EEFF; border: 1.5px solid var(--border); border-radius: 10px;
+  padding: 7px 16px; font-family: 'Nunito', sans-serif; font-size: 0.85rem; font-weight: 700; color: var(--text);
+}
+
+.section-sub {
+  font-family: 'Nunito', sans-serif; font-size: 0.85rem; font-weight: 700;
+  color: var(--text2); text-transform: uppercase; letter-spacing: 0.06em;
+  margin-bottom: 10px; margin-top: 18px;
+}
+
+.compare-bar-wrap { height: 8px; border-radius: 4px; background: #F0E8FF; overflow: hidden; min-width: 80px; }
+.compare-bar { height: 100%; border-radius: 4px; animation: bar-grow 0.6s ease-out both; }
+
+.item-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.item-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 12px; border-radius: 8px;
+  font-family: 'Nunito', sans-serif; font-size: 0.82rem; font-weight: 700;
+  border: 2px solid; transition: transform 0.1s;
+  animation: pop-in 0.25s ease both;
+}
+.item-chip:hover { transform: translateY(-1px); }
+.chip-ssr { background: #FFFBE6; color: #92660A; border-color: #FDE047; box-shadow: 0 0 8px rgba(253,224,71,0.5); }
+.chip-sr  { background: #F5EEFF; color: #6B21A8; border-color: #C084FC; }
+.chip-r   { background: #EFF9FF; color: #0369A1; border-color: #7DD3FC; }
+.chip-n   { background: #F5F0FF; color: #6B7280; border-color: #C4B5FD; }
+.chip-count { background: rgba(0,0,0,0.08); border-radius: 4px; padding: 1px 6px; font-size: 0.75rem; }
+.more-items { font-family: 'Mitr', sans-serif; font-size: 0.82rem; color: var(--text2); padding: 5px 0; align-self: center; }
+
+.export-desc { font-family: 'Mitr', sans-serif; font-size: 0.88rem; color: var(--text2); margin-bottom: 14px; }
+
+/* ─── Toggle ─── */
+.toggle-wrap {
+  display: inline-flex; align-items: center; gap: 10px; cursor: pointer;
+  user-select: none;
+}
+.toggle-wrap input { display: none; }
+.toggle-track {
+  width: 44px; height: 24px; border-radius: 12px; background: #E8D5F5;
+  position: relative; transition: background 0.25s;
+  flex-shrink: 0;
+}
+.toggle-wrap input:checked + .toggle-track {
+  background: linear-gradient(135deg, var(--pink), var(--purple));
+}
+.toggle-thumb {
+  position: absolute; top: 3px; left: 3px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: white; transition: transform 0.25s;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.18);
+}
+.toggle-wrap input:checked + .toggle-track .toggle-thumb {
+  transform: translateX(20px);
+}
+.toggle-label { font-family: 'Mitr', sans-serif; font-size: 0.92rem; color: var(--text); font-weight: 500; }
+
+/* ─── Free Roll reveal ─── */
+.freeroll-config {
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  transition: max-height 0.35s ease, opacity 0.3s ease, margin-top 0.3s ease;
+  margin-top: 0;
+}
+.freeroll-config.open {
+  max-height: 300px;
+  opacity: 1;
+  margin-top: 14px;
+}
+.freeroll-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+.freeroll-formula {
+  font-family: 'Nunito', sans-serif; font-size: 0.84rem; font-weight: 700;
+  color: var(--purple); margin-bottom: 4px;
+}
+.freeroll-note { font-family: 'Mitr', sans-serif; font-size: 0.78rem; color: var(--text2); }
+
+/* ─── Player POV ─── */
+.pov-input-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+.pov-field label { display: block; font-family: 'Mitr', sans-serif; font-size: 0.82rem; color: var(--text2); margin-bottom: 6px; }
+
+.btn-mc {
+  background: linear-gradient(135deg, #7DD3FC, #38BDF8);
+  color: #0369A1; border: none; padding: 11px 28px; font-size: 0.95rem;
+  font-family: 'Nunito', sans-serif; font-weight: 700;
+  box-shadow: 0 4px 12px rgba(125,211,252,0.4), 3px 3px 0 rgba(56,189,248,0.5);
+  border-radius: 12px; position: relative; overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.15s;
+  white-space: nowrap;
+}
+.btn-mc:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(125,211,252,0.5), 3px 3px 0 rgba(56,189,248,0.5);
+}
+.btn-mc:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.pov-error-box {
+  display: none;
+  background: #FFF0F5; border: 1.5px solid #FF8FAB; border-radius: 10px;
+  color: #BE185D; font-family: 'Mitr', sans-serif; font-size: 0.88rem;
+  padding: 10px 16px; margin-bottom: 14px; line-height: 1.6;
+}
+.pov-error-box.show { display: block; }
+
+.pov-loading {
+  display: none; text-align: center; padding: 18px 0;
+  font-family: 'Mitr', sans-serif; font-size: 0.95rem; color: var(--purple);
+}
+.pov-loading.show { display: block; }
+
+.pov-result { display: none; }
+.pov-result.show { display: block; animation: fade-slide-in 0.4s ease-out; }
+
+.pov-fixed-row {
+  background: #EFF9FF; border: 1.5px solid rgba(125,211,252,0.4);
+  border-radius: 12px; padding: 12px 18px;
+  font-family: 'Nunito', sans-serif; font-size: 0.85rem; font-weight: 700; color: #0369A1;
+  margin-bottom: 16px;
+  display: flex; flex-wrap: wrap; gap: 14px;
+}
+
+.pov-stat-grid {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 18px;
+}
+.pov-stat-card {
+  background: linear-gradient(135deg, #EFF9FF, #F5EEFF);
+  border: 1.5px solid var(--border); border-radius: 14px;
+  padding: 14px 16px; text-align: center;
+  animation: pop-in 0.35s ease both;
+}
+.pov-stat-card:nth-child(2) { animation-delay: 0.04s; }
+.pov-stat-card:nth-child(3) { animation-delay: 0.08s; }
+.pov-stat-card:nth-child(4) { animation-delay: 0.12s; }
+.pov-stat-card:nth-child(5) { animation-delay: 0.16s; }
+.pov-stat-card:nth-child(6) { animation-delay: 0.20s; }
+
+.pov-insight {
+  border-left: 4px solid var(--purple);
+  background: #F9F0FF;
+  border-radius: 0 12px 12px 0;
+  padding: 14px 18px;
+  font-family: 'Mitr', sans-serif; font-size: 0.9rem; line-height: 1.7;
+  color: var(--text); margin-bottom: 14px;
+}
+.pov-insight strong { font-family: 'Nunito', sans-serif; font-weight: 800; color: var(--purple); }
+
+/* ─── Pity toggle (yellow variant) ─── */
+.pity-toggle input:checked + .toggle-track {
+  background: linear-gradient(135deg, var(--yellow), #F59E0B);
+}
+.pity-config {
+  overflow: hidden; max-height: 0; opacity: 0;
+  transition: max-height 0.35s ease, opacity 0.3s ease, margin-top 0.3s ease;
+  margin-top: 0;
+}
+.pity-config.open { max-height: 200px; opacity: 1; margin-top: 14px; }
+.pity-info {
+  font-family: 'Nunito', sans-serif; font-size: 0.84rem; font-weight: 700;
+  color: #92660A; margin-top: 8px;
+  background: #FFFBE6; border-radius: 8px; padding: 8px 12px;
+  border: 1.5px solid rgba(253,224,71,0.5);
+}
+
+/* ─── History ─── */
+.history-section { display: none; }
+.history-section.show { display: block; }
+.history-item {
+  display: flex; align-items: center; justify-content: space-between;
+  background: white; border: 1.5px solid rgba(192,132,252,0.2);
+  border-radius: 12px; padding: 12px 16px; margin-bottom: 8px;
+  animation: slide-in-left 0.3s ease-out;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  flex-wrap: wrap; gap: 8px;
+}
+.history-item:last-child { margin-bottom: 0; }
+.history-item:hover { border-color: var(--pink); box-shadow: 0 2px 12px rgba(255,143,171,0.2); }
+.history-left { display: flex; align-items: center; gap: 8px; min-width: 110px; }
+.history-num  { font-family: 'Nunito', sans-serif; font-weight: 800; color: var(--purple); font-size: 0.82rem; }
+.history-time { font-family: 'Nunito', sans-serif; font-size: 0.78rem; color: var(--text2); }
+.history-mid  { font-family: 'Nunito', sans-serif; font-size: 0.82rem; font-weight: 600; color: var(--text); flex: 1; text-align: center; }
+.history-right { font-family: 'Nunito', sans-serif; font-weight: 700; color: var(--purple); font-size: 0.88rem; white-space: nowrap; }
+.history-empty { text-align: center; color: var(--text2); font-family: 'Mitr', sans-serif; font-size: 0.88rem; padding: 28px 0; }
+
+/* ─── Bar Chart ─── */
+.chart-legend { font-family: 'Mitr', sans-serif; font-size: 0.78rem; color: var(--text2); margin-bottom: 12px; }
+.chart-row { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+.chart-row:last-child { margin-bottom: 0; }
+.chart-label { font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.82rem; width: 36px; flex-shrink: 0; }
+.chart-label-ssr { color: #92660A; }
+.chart-label-sr  { color: #6B21A8; }
+.chart-label-r   { color: #0369A1; }
+.chart-label-n   { color: #6B7280; }
+.chart-bars { flex: 1; }
+.bar-track { background: rgba(192,132,252,0.1); border-radius: 5px; height: 10px; overflow: hidden; margin-bottom: 3px; }
+.bar-fill  { height: 100%; border-radius: 5px; width: var(--w,0%); min-width: 0; transition: width 0.7s cubic-bezier(0.34,1.2,0.64,1); }
+.bar-expected { opacity: 0.35; }
+.bar-actual   { opacity: 1.0; }
+.chart-pct { font-family: 'Nunito', sans-serif; font-size: 0.78rem; color: var(--text2); width: 46px; text-align: right; flex-shrink: 0; }
+
+/* Updated disabled primary button */
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none !important; }
+
+/* ─── Slot Machine Overlay ─── */
+#slot-overlay {
+  position: fixed; inset: 0;
+  background: rgba(255,245,250,0.92);
+  backdrop-filter: blur(6px);
+  z-index: 9999; display: none;
+  align-items: center; justify-content: center;
+}
+.slot-box {
+  background: white;
+  border: 2px solid var(--purple);
+  border-radius: 20px;
+  width: 200px; height: 160px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  gap: 14px;
+  box-shadow: 0 8px 32px rgba(192,132,252,0.28);
+}
+.slot-badge { font-size: 1.4rem !important; cursor: default; }
+.slot-title { font-family: 'Mitr', sans-serif; font-size: 0.9rem; color: var(--text2); }
+
+@keyframes badge-bounce {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+@keyframes ssr-celebrate {
+  0%,100% { box-shadow: 0 4px 20px rgba(253,224,71,0.2); }
+  50%     { box-shadow: 0 4px 40px rgba(253,224,71,0.9), 0 0 0 6px rgba(253,224,71,0.25); }
+}
+
+/* ─── prefers-reduced-motion ─── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .fade-slide-in { transition: opacity 0.3s ease !important; transform: none !important; }
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 640px) {
+  .rate-grid { grid-template-columns: repeat(2,1fr); }
+  .sim-row { grid-template-columns: 1fr; }
+  .sim-row .btn-primary { width: 100%; justify-content: center; }
+  .stat-grid { grid-template-columns: repeat(2,1fr); }
+  .card { padding: 16px 18px; }
+  .add-item-row { grid-template-columns: 1fr; }
+  .pov-input-grid { grid-template-columns: 1fr; }
+  .pov-stat-grid { grid-template-columns: repeat(2,1fr); }
+  .freeroll-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 400px) {
+  .stat-grid { grid-template-columns: 1fr; }
+  .pov-stat-grid { grid-template-columns: 1fr; }
+  .badge { font-size: 0.7rem; }
+  .title-text, .title-sparkle { font-size: 1.6rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<header>
+  <div class="pixel-art pixel-heart"></div>
+  <div class="pixel-art pixel-star"></div>
+  <div class="pixel-art pixel-flower"></div>
+  <div class="pixel-art pixel-diamond"></div>
+  <div class="pixel-art pixel-sp1"></div>
+  <div class="pixel-art pixel-sp2"></div>
+  <div class="pixel-art pixel-sp3"></div>
+
+  <div class="header-title-row">
+    <span class="title-sparkle s1">✦</span>
+    <span class="title-text">Gacha Drop Rate Simulator</span>
+    <span class="title-sparkle s2">✦</span>
+  </div>
+  <div class="header-subtitle">ตั้งค่า rate • จัดการ item pool • จำลองการสุ่ม</div>
+</header>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main-container">
+
+  <!-- Rate Settings -->
+  <div class="card accent-pink">
+    <div class="card-title">🎯 Rate Settings</div>
+    <div class="rate-grid">
+      <div class="rate-item">
+        <div class="rate-label"><span class="badge badge-ssr">SSR</span></div>
+        <div class="rate-input-wrap">
+          <input type="number" id="rate-ssr" value="1" min="0" max="100" step="0.01">
+          <span class="pct">%</span>
+        </div>
+        <div class="rate-bar-wrap"><div class="rate-bar bar-ssr" id="rbar-ssr" style="width:1%"></div></div>
+      </div>
+      <div class="rate-item">
+        <div class="rate-label"><span class="badge badge-sr">SR</span></div>
+        <div class="rate-input-wrap">
+          <input type="number" id="rate-sr" value="9" min="0" max="100" step="0.01">
+          <span class="pct">%</span>
+        </div>
+        <div class="rate-bar-wrap"><div class="rate-bar bar-sr" id="rbar-sr" style="width:9%"></div></div>
+      </div>
+      <div class="rate-item">
+        <div class="rate-label"><span class="badge badge-r">R</span></div>
+        <div class="rate-input-wrap">
+          <input type="number" id="rate-r" value="30" min="0" max="100" step="0.01">
+          <span class="pct">%</span>
+        </div>
+        <div class="rate-bar-wrap"><div class="rate-bar bar-r" id="rbar-r" style="width:30%"></div></div>
+      </div>
+      <div class="rate-item">
+        <div class="rate-label"><span class="badge badge-n">N</span></div>
+        <div class="rate-input-wrap">
+          <input type="number" id="rate-n" value="60" min="0" max="100" step="0.01">
+          <span class="pct">%</span>
+        </div>
+        <div class="rate-bar-wrap"><div class="rate-bar bar-n" id="rbar-n" style="width:60%"></div></div>
+      </div>
+    </div>
+    <div class="rate-total ok" id="rate-total">รวม: 100.00% ✅</div>
+
+    <div style="margin-top:16px; padding-top:14px; border-top:1px solid rgba(192,132,252,0.15)">
+      <label class="toggle-wrap pity-toggle">
+        <input type="checkbox" id="pity-toggle">
+        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        <span class="toggle-label">ระบบ Pity (รับประกัน SSR)</span>
+      </label>
+      <div class="pity-config" id="pity-config">
+        <div style="max-width:260px; margin-top:12px;">
+          <div class="sim-field">
+            <label>Hard Pity — ทุกกี่ pulls รับประกัน SSR</label>
+            <input type="number" id="hard-pity" value="90" min="1" max="200" step="1" placeholder="ปกติ 90 pulls">
+          </div>
+        </div>
+        <div class="pity-info" id="pity-info">ครบ 90 pulls → รับประกัน SSR 1 ตัวทันที</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Item Pool -->
+  <div class="card accent-purple">
+    <div class="card-title">🎴 Item Pool</div>
+    <div class="add-item-row">
+      <input type="text" id="new-name" placeholder="เช่น Excalibur, Pikachu..." maxlength="60">
+      <select id="new-rarity">
+        <option value="SSR">SSR</option>
+        <option value="SR">SR</option>
+        <option value="R" selected>R</option>
+        <option value="N">N</option>
+      </select>
+      <button class="btn btn-add" onclick="addItem()">+ เพิ่ม Item</button>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr><th>#</th><th>ชื่อ Item</th><th>Rarity</th><th>จัดการ</th></tr>
+        </thead>
+        <tbody id="item-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Simulate -->
+  <div class="card accent-blue">
+    <div class="card-title">🎲 Simulate</div>
+    <div class="error-box" id="err-box"></div>
+    <div class="sim-row">
+      <div class="sim-field">
+        <label>จำนวนครั้ง (Rolls)</label>
+        <input type="number" id="sim-rolls" value="100" min="1" step="1" placeholder="เช่น 100 (แนะนำ 50–1,000)">
+      </div>
+      <div class="sim-field">
+        <label>ราคา / roll</label>
+        <input type="number" id="sim-price" value="100" min="0" step="1" placeholder="เช่น 100 บาท/roll">
+      </div>
+      <div>
+        <button class="btn btn-primary" id="btn-sim" onclick="runSimulate()">✦ Start Simulation</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result -->
+  <div class="card accent-yellow result-section" id="result-section">
+    <div class="card-title">🏆 ผลลัพธ์</div>
+
+    <!-- Empty state -->
+    <div class="result-empty" id="result-empty">
+      <div class="result-empty-pixel"></div>
+      <div class="result-empty-title">✦ กด Start Simulation เพื่อเริ่มสุ่ม ✦</div>
+      <div class="result-empty-sub">ตั้งค่า Rate และเพิ่ม Item Pool ก่อนได้เลย</div>
+    </div>
+
+    <!-- Actual content (shown after simulate) -->
+    <div class="result-content" id="result-content">
+      <div class="stat-grid">
+        <div class="stat-card"><div class="stat-icon">🎲</div><div class="stat-value" id="sv-rolls">—</div><div class="stat-label">Total Rolls</div></div>
+        <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-value" id="sv-cost">—</div><div class="stat-label">Total Cost</div></div>
+        <div class="stat-card" id="ssr-stat-card"><div class="stat-icon">⭐</div><div class="stat-value" id="sv-ssr">—</div><div class="stat-label">SSR Count</div></div>
+        <div class="stat-card"><div class="stat-icon">🏆</div><div class="stat-value" id="sv-most" style="font-size:1.1rem">—</div><div class="stat-label">Most Common</div></div>
+      </div>
+      <div class="roll-breakdown">
+        <div class="breakdown-chip">💳 Paid: <span id="bd-paid">—</span></div>
+        <div class="breakdown-chip" id="bd-free-chip">🎁 Free: 0</div>
+        <div class="breakdown-chip">🎲 Total: <span id="bd-total">—</span></div>
+      </div>
+      <div class="section-sub">📊 Rate ตั้งไว้ vs Actual</div>
+      <div class="table-wrapper" style="margin-bottom:4px">
+        <table>
+          <thead><tr><th>Rarity</th><th>Rate ตั้งไว้</th><th>จำนวนที่ได้</th><th>Actual %</th><th style="min-width:100px">Bar</th></tr></thead>
+          <tbody id="compare-tbody"></tbody>
+        </table>
+      </div>
+      <div class="section-sub">📊 Expected vs Actual Rate</div>
+      <div class="chart-legend">░ Expected &nbsp;▬ Actual</div>
+      <div id="bar-chart"></div>
+      <div class="section-sub">🎴 Item ที่ได้ (จัดกลุ่ม)</div>
+      <div class="item-chips" id="item-chips"></div>
+    </div>
+  </div>
+
+  <!-- Export -->
+  <div class="card accent-mint export-section" id="export-section">
+    <div class="card-title">📥 Export ผลลัพธ์</div>
+    <div class="export-desc">บันทึกผลการ simulate ทั้งหมดเป็น CSV — รองรับภาษาไทยใน Excel</div>
+    <button class="btn btn-export" onclick="exportCSV()">⬇ Download CSV</button>
+  </div>
+
+  <!-- History -->
+  <div class="card accent-mint history-section" id="history-section">
+    <div class="card-title">📜 ประวัติการสุ่ม</div>
+    <div id="history-list"><div class="history-empty">ยังไม่มีประวัติ — กด Start Simulation เพื่อเริ่มสุ่ม 🎲</div></div>
+    <div style="margin-top:14px">
+      <button class="btn btn-delete" style="font-size:0.82rem" onclick="clearHistory()">🗑 ล้างประวัติ</button>
+    </div>
+  </div>
+
+  <!-- PLAYER POV SIMULATOR -->
+  <div class="card accent-blue" id="pov-card">
+    <div class="card-title">🧑‍💻 Player POV Simulator (Monte Carlo)</div>
+
+    <div class="pov-input-grid">
+      <div class="pov-field">
+        <label>งบเติมเงิน (บาท)</label>
+        <input type="number" id="pov-budget" value="3000" min="1" step="1" placeholder="เช่น 3,000 บาท งบทั้งหมด">
+      </div>
+      <div class="pov-field">
+        <label>ราคาต่อ roll (บาท)</label>
+        <input type="number" id="pov-price" value="100" min="1" step="1" placeholder="เช่น 100 บาท">
+      </div>
+      <div class="pov-field">
+        <label>จำนวน Simulation</label>
+        <input type="number" id="pov-simcount" value="1000" min="500" max="10000" step="100" placeholder="500–10,000 รอบ">
+      </div>
+    </div>
+
+    <!-- Free Roll Toggle -->
+    <div style="margin-bottom:6px">
+      <label class="toggle-wrap">
+        <input type="checkbox" id="freeroll-toggle">
+        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        <span class="toggle-label">ระบบ Free Roll</span>
+      </label>
+    </div>
+    <div class="freeroll-config" id="freeroll-config">
+      <div class="freeroll-grid">
+        <div class="pov-field">
+          <label>ทุกกี่ Paid Rolls ถึงได้ Free Roll (X)</label>
+          <input type="number" id="fr-x" value="10" min="1" step="1">
+        </div>
+        <div class="pov-field">
+          <label>จำนวน Free Rolls ที่ได้ (Y)</label>
+          <input type="number" id="fr-y" value="1" min="1" step="1">
+        </div>
+      </div>
+      <div class="freeroll-formula">สูตร: free rolls = ⌊paid rolls ÷ X⌋ × Y</div>
+      <div class="freeroll-note">(free rolls ไม่สร้าง free rolls ต่อ — ป้องกัน infinite loop)</div>
+    </div>
+
+    <div style="margin-top:16px">
+      <div class="pov-error-box" id="pov-err-box"></div>
+      <div class="pov-loading" id="pov-loading">กำลังจำลอง <span id="pov-loading-n"></span> รอบ... 🎲</div>
+      <button class="btn btn-mc" id="btn-mc" onclick="runMonteCarlo()">▶ Run Monte Carlo</button>
+    </div>
+
+    <!-- POV Result -->
+    <div class="pov-result" id="pov-result">
+      <div style="margin-top:22px">
+        <div class="pov-fixed-row" id="pov-fixed-row"></div>
+
+        <div class="pov-stat-grid" id="pov-stat-grid">
+          <div class="pov-stat-card"><div class="stat-icon">🌟</div><div class="stat-value" id="ps-chance1">—</div><div class="stat-label">โอกาสได้ SSR ≥ 1</div></div>
+          <div class="pov-stat-card"><div class="stat-icon">😢</div><div class="stat-value" id="ps-chance0">—</div><div class="stat-label">โอกาสได้ 0 SSR</div></div>
+          <div class="pov-stat-card"><div class="stat-icon">📊</div><div class="stat-value" id="ps-avg">—</div><div class="stat-label">เฉลี่ย SSR/รอบ</div></div>
+          <div class="pov-stat-card"><div class="stat-icon">🏆</div><div class="stat-value" id="ps-best">—</div><div class="stat-label">Best Case (SSR สูงสุด)</div></div>
+          <div class="pov-stat-card"><div class="stat-icon">💔</div><div class="stat-value" id="ps-worst">—</div><div class="stat-label">Worst Case ≠ 0</div></div>
+          <div class="pov-stat-card"><div class="stat-icon">📈</div><div class="stat-value" id="ps-totalrolls" style="font-size:1.1rem">—</div><div class="stat-label">ค่าตั้งต้น (rolls/รอบ)</div></div>
+        </div>
+
+        <div class="pov-insight" id="pov-insight"></div>
+
+        <button class="btn btn-export" style="font-size:0.85rem;padding:9px 20px" onclick="exportPovCSV()">⬇ Export POV CSV</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// State
+// ═══════════════════════════════════════════════
+let items    = [];
+let nextId   = 1;
+let lastResult = [];
+let editingId  = null;
+
+// ═══════════════════════════════════════════════
+// Boot
+// ═══════════════════════════════════════════════
+(function boot() {
+  const defaults = [
+    { name: 'Excalibur',    rarity: 'SSR' },
+    { name: 'Phoenix Wing', rarity: 'SSR' },
+    { name: 'Dragon Sword', rarity: 'SR'  },
+    { name: 'Silver Arrow', rarity: 'SR'  },
+    { name: 'Iron Blade',   rarity: 'R'   },
+    { name: 'Magic Wand',   rarity: 'R'   },
+    { name: 'Wooden Stick', rarity: 'N'   },
+    { name: 'Stone Shield', rarity: 'N'   },
+  ];
+  defaults.forEach(d => items.push({ id: nextId++, name: d.name, rarity: d.rarity }));
+
+  renderTable();
+  updateRateBars();
+
+  ['rate-ssr','rate-sr','rate-r','rate-n'].forEach(id => {
+    document.getElementById(id).addEventListener('input', () => { updateRateBars(); validateAll(); });
+  });
+  ['sim-rolls','sim-price'].forEach(id => {
+    document.getElementById(id).addEventListener('input', validateAll);
+  });
+  document.getElementById('new-name').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addItem();
+  });
+  // Shimmer on all primary + add buttons
+  document.querySelectorAll('.btn-primary, .btn-add').forEach(btn => {
+    btn.addEventListener('mouseenter', function() {
+      if (this.disabled) return;
+      if (this.querySelector('.btn-shimmer')) return;
+      const s = document.createElement('span');
+      s.className = 'btn-shimmer';
+      this.appendChild(s);
+      s.addEventListener('animationend', () => s.remove());
+    });
+  });
+
+  validateAll();
+})();
+
+// ═══════════════════════════════════════════════
+// Rate helpers
+// ═══════════════════════════════════════════════
+function getRates() {
+  return {
+    SSR: parseFloat(document.getElementById('rate-ssr').value) || 0,
+    SR:  parseFloat(document.getElementById('rate-sr').value)  || 0,
+    R:   parseFloat(document.getElementById('rate-r').value)   || 0,
+    N:   parseFloat(document.getElementById('rate-n').value)   || 0,
+  };
+}
+
+function updateRateBars() {
+  const r = getRates();
+  const total = r.SSR + r.SR + r.R + r.N;
+  const map = { SSR: 'ssr', SR: 'sr', R: 'r', N: 'n' };
+  Object.entries(map).forEach(([k, slug]) => {
+    const pct = total > 0 ? Math.min((r[k] / total) * 100, 100) : 0;
+    document.getElementById('rbar-' + slug).style.width = pct + '%';
+  });
+  const disp = document.getElementById('rate-total');
+  const t = total.toFixed(2);
+  if (Math.abs(total - 100) < 0.015) {
+    disp.textContent = `รวม: ${t}% ✅`;
+    disp.className = 'rate-total ok';
+  } else {
+    disp.textContent = `รวม: ${t}% ❌ ต้องรวมเป็น 100% พอดี`;
+    disp.className = 'rate-total bad';
+  }
+}
+
+// ═══════════════════════════════════════════════
+// Validation
+// ═══════════════════════════════════════════════
+function validateAll() {
+  const errors = [];
+  const r = getRates();
+  const total = r.SSR + r.SR + r.R + r.N;
+
+  if (Math.abs(total - 100) >= 0.015)
+    errors.push(`Rate รวมเป็น ${total.toFixed(2)}% — ต้องรวมเป็น 100% พอดี`);
+
+  ['SSR','SR','R','N'].forEach(rar => {
+    if (r[rar] > 0 && items.filter(x => x.rarity === rar).length === 0)
+      errors.push(`${rar} มี rate ${r[rar]}% แต่ยังไม่มี item — กรุณาเพิ่ม item ก่อน`);
+  });
+
+  const rolls = parseInt(document.getElementById('sim-rolls').value);
+  if (!rolls || rolls <= 0 || isNaN(rolls))
+    errors.push('จำนวนครั้งต้องเป็นตัวเลขมากกว่า 0');
+
+  const price = parseFloat(document.getElementById('sim-price').value);
+  if (isNaN(price) || price < 0)
+    errors.push('ราคาต่อ roll ต้องไม่ติดลบ');
+
+  const box = document.getElementById('err-box');
+  const btn = document.getElementById('btn-sim');
+  if (errors.length > 0) {
+    box.innerHTML = errors.map(e => '• ' + e).join('<br>');
+    box.classList.add('show');
+    btn.disabled = true;
+  } else {
+    box.classList.remove('show');
+    btn.disabled = false;
+  }
+  return errors.length === 0;
+}
+
+// ═══════════════════════════════════════════════
+// Item table
+// ═══════════════════════════════════════════════
+function renderTable() {
+  const tbody = document.getElementById('item-tbody');
+  tbody.innerHTML = '';
+  if (items.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" class="empty-state">ยังไม่มี item — กด + เพิ่ม Item เพื่อเริ่ม</td></tr>';
+    return;
+  }
+  items.forEach((item, idx) => {
+    const tr = document.createElement('tr');
+    if (editingId === item.id) {
+      tr.innerHTML = `
+        <td class="td-num">${idx+1}</td>
+        <td colspan="2">
+          <div class="edit-inputs">
+            <input type="text" id="ename-${item.id}" value="${esc(item.name)}" maxlength="60">
+            <select id="erar-${item.id}">
+              ${['SSR','SR','R','N'].map(r => `<option value="${r}"${r===item.rarity?' selected':''}>${r}</option>`).join('')}
+            </select>
+          </div>
+        </td>
+        <td>
+          <div class="td-actions">
+            <button class="btn btn-save"   onclick="saveEdit(${item.id})">✔ บันทึก</button>
+            <button class="btn btn-cancel" onclick="cancelEdit()">✕</button>
+          </div>
+        </td>`;
+    } else {
+      tr.innerHTML = `
+        <td class="td-num">${idx+1}</td>
+        <td>${esc(item.name)}</td>
+        <td><span class="badge badge-${item.rarity.toLowerCase()}">${item.rarity}</span></td>
+        <td>
+          <div class="td-actions">
+            <button class="btn btn-edit"   onclick="startEdit(${item.id})">✏ แก้ไข</button>
+            <button class="btn btn-delete" onclick="deleteItem(${item.id})">🗑 ลบ</button>
+          </div>
+        </td>`;
+    }
+    tbody.appendChild(tr);
+  });
+}
+
+function addItem() {
+  const nameEl = document.getElementById('new-name');
+  const rarEl  = document.getElementById('new-rarity');
+  const name = nameEl.value.trim();
+  if (!name) { nameEl.focus(); return; }
+  items.push({ id: nextId++, name, rarity: rarEl.value });
+  nameEl.value = '';
+  nameEl.focus();
+  renderTable();
+  validateAll();
+}
+
+function deleteItem(id) {
+  items = items.filter(x => x.id !== id);
+  if (editingId === id) editingId = null;
+  renderTable();
+  validateAll();
+}
+
+function startEdit(id) {
+  editingId = id;
+  renderTable();
+  const el = document.getElementById('ename-' + id);
+  if (el) { el.focus(); el.select(); }
+}
+
+function saveEdit(id) {
+  const nameEl = document.getElementById('ename-' + id);
+  const rarEl  = document.getElementById('erar-' + id);
+  const name = nameEl ? nameEl.value.trim() : '';
+  if (!name) { if (nameEl) nameEl.focus(); return; }
+  const item = items.find(x => x.id === id);
+  if (item) { item.name = name; item.rarity = rarEl.value; }
+  editingId = null;
+  renderTable();
+  validateAll();
+}
+
+function cancelEdit() { editingId = null; renderTable(); }
+
+// ═══════════════════════════════════════════════
+// Simulation
+// ═══════════════════════════════════════════════
+function pickRarity(rates) {
+  const rnd = Math.random() * 100;
+  let cum = 0;
+  for (const [rar, pct] of [['SSR',rates.SSR],['SR',rates.SR],['R',rates.R],['N',rates.N]]) {
+    cum += pct;
+    if (rnd < cum) return rar;
+  }
+  return 'N';
+}
+
+function pickItem(rarity) {
+  const pool = items.filter(x => x.rarity === rarity);
+  if (!pool.length) return null;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function runSimulate() {
+  if (!validateAll()) return;
+
+  const rates = getRates();
+  const rolls = parseInt(document.getElementById('sim-rolls').value);
+  const price = parseFloat(document.getElementById('sim-price').value) || 0;
+
+  lastResult = [];
+  for (let i = 0; i < rolls; i++) {
+    const rarity = pickRarity(rates);
+    const item   = pickItem(rarity);
+    lastResult.push({ rollNo: i+1, rarity, itemName: item ? item.name : '(no item)', cost: price });
+  }
+
+  renderResult(rates, rolls, price);
+}
+
+function renderResult(rates, rolls, price) {
+  const counts = { SSR:0, SR:0, R:0, N:0 };
+  lastResult.forEach(r => counts[r.rarity]++);
+
+  const totalCost  = rolls * price;
+  const mostRarity = Object.entries(counts).sort((a,b) => b[1]-a[1])[0][0];
+
+  document.getElementById('sv-rolls').textContent = rolls.toLocaleString();
+  document.getElementById('sv-cost').textContent  = totalCost > 0 ? totalCost.toLocaleString() + ' บ.' : '—';
+  document.getElementById('sv-ssr').textContent   = counts.SSR.toLocaleString();
+  document.getElementById('sv-most').textContent  = mostRarity;
+  document.getElementById('bd-paid').textContent  = rolls.toLocaleString();
+  document.getElementById('bd-total').textContent = rolls.toLocaleString();
+
+  // Compare table
+  const ctbody = document.getElementById('compare-tbody');
+  ctbody.innerHTML = '';
+  [['SSR','bar-ssr'],['SR','bar-sr'],['R','bar-r'],['N','bar-n']].forEach(([rar, barCls], i) => {
+    const cnt    = counts[rar];
+    const actual = rolls > 0 ? ((cnt / rolls) * 100).toFixed(2) : '0.00';
+    const set    = rates[rar].toFixed(2);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="badge badge-${rar.toLowerCase()}">${rar}</span></td>
+      <td style="font-family:'Nunito';font-weight:700">${set}%</td>
+      <td style="font-family:'Nunito';font-weight:700">${cnt.toLocaleString()}</td>
+      <td style="font-family:'Nunito';font-weight:700">${actual}%</td>
+      <td>
+        <div class="compare-bar-wrap">
+          <div class="compare-bar ${barCls}" style="width:${Math.min(parseFloat(actual),100)}%;animation-delay:${i*0.1}s"></div>
+        </div>
+      </td>`;
+    ctbody.appendChild(tr);
+  });
+
+  // Item chips
+  const grouped = {};
+  lastResult.forEach(r => {
+    const k = r.rarity + '::' + r.itemName;
+    if (!grouped[k]) grouped[k] = { name: r.itemName, rarity: r.rarity, count: 0 };
+    grouped[k].count++;
+  });
+  const sorted  = Object.values(grouped).sort((a,b) => b.count - a.count);
+  const display = sorted.length > 50 ? sorted.slice(0, 20) : sorted;
+  const chipsEl = document.getElementById('item-chips');
+  chipsEl.innerHTML = '';
+  display.forEach((g, i) => {
+    const chip = document.createElement('div');
+    chip.className = `item-chip chip-${g.rarity.toLowerCase()}`;
+    chip.style.animationDelay = (i * 0.03) + 's';
+    chip.innerHTML = `${esc(g.name)} <span class="chip-count">×${g.count}</span>`;
+    chipsEl.appendChild(chip);
+  });
+  if (sorted.length > 50 && sorted.length > 20) {
+    const more = document.createElement('span');
+    more.className = 'more-items';
+    more.textContent = `...และอีก ${sorted.length - 20} item`;
+    chipsEl.appendChild(more);
+  }
+
+  document.getElementById('result-section').classList.add('show');
+  document.getElementById('export-section').classList.add('show');
+  document.getElementById('result-section').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ═══════════════════════════════════════════════
+// CSV Export
+// ═══════════════════════════════════════════════
+function exportCSV() {
+  if (!lastResult.length) return;
+  const BOM    = '﻿';
+  const header = 'Roll No.,Rarity,Item Name,Cost\r\n';
+  const rows   = lastResult.map(r =>
+    `${r.rollNo},${r.rarity},"${r.itemName.replace(/"/g,'""')}",${r.cost}`
+  ).join('\r\n');
+  const blob = new Blob([BOM + header + rows], { type: 'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  const now  = new Date();
+  const pad  = n => String(n).padStart(2,'0');
+  const ts   = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+  a.href = url; a.download = `gacha-result-${ts}.csv`; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+// ═══════════════════════════════════════════════
+// Free Roll + Pity helpers
+// ═══════════════════════════════════════════════
+function isFreeRollEnabled() {
+  return document.getElementById('freeroll-toggle').checked;
+}
+function calcFreeRolls(paidRolls, x, y) {
+  if (!isFreeRollEnabled() || x <= 0 || y <= 0) return 0;
+  return Math.floor(paidRolls / x) * y;
+}
+function isPityEnabled() {
+  return document.getElementById('pity-toggle').checked;
+}
+function getHardPity() {
+  return parseInt(document.getElementById('hard-pity').value) || 90;
+}
+
+// Free roll toggle → slide config
+document.getElementById('freeroll-toggle').addEventListener('change', function() {
+  document.getElementById('freeroll-config').classList.toggle('open', this.checked);
+});
+// Pity toggle → slide config + update info text
+document.getElementById('pity-toggle').addEventListener('change', function() {
+  document.getElementById('pity-config').classList.toggle('open', this.checked);
+});
+document.getElementById('hard-pity').addEventListener('input', function() {
+  const v = parseInt(this.value) || 90;
+  document.getElementById('pity-info').textContent = `ครบ ${v} pulls → รับประกัน SSR 1 ตัวทันที`;
+});
+
+// ═══════════════════════════════════════════════
+// Core simulate loop (pity-aware)
+// ═══════════════════════════════════════════════
+function simulateRolls(n, price, pityOn, hardPity) {
+  const rates = getRates();
+  let pityCounter = 0;
+  let pityTriggerCount = 0;
+  const rolls = [];
+  for (let i = 0; i < n; i++) {
+    pityCounter++;
+    let rarity = pickRarity(rates);
+    if (pityOn && pityCounter >= hardPity && rarity !== 'SSR') {
+      rarity = 'SSR';
+      pityCounter = 0;
+      pityTriggerCount++;
+    } else if (rarity === 'SSR') {
+      pityCounter = 0;
+    }
+    const pool = items.filter(x => x.rarity === rarity);
+    const itemName = pool.length > 0
+      ? pool[Math.floor(Math.random() * pool.length)].name
+      : `[${rarity} item]`;
+    rolls.push({ rollNo: i + 1, rarity, itemName, cost: price });
+  }
+  return { rolls, pityTriggerCount };
+}
+
+// ═══════════════════════════════════════════════
+// Override runSimulate (pity + free rolls + history + chart)
+// ═══════════════════════════════════════════════
+window.runSimulate = function() {
+  if (!validateAll()) return;
+
+  const rates      = getRates();
+  const paidRolls  = parseInt(document.getElementById('sim-rolls').value);
+  const price      = parseFloat(document.getElementById('sim-price').value) || 0;
+  const frX        = parseInt(document.getElementById('fr-x').value) || 10;
+  const frY        = parseInt(document.getElementById('fr-y').value) || 1;
+  const freeRolls  = calcFreeRolls(paidRolls, frX, frY);
+  const totalRolls = paidRolls + freeRolls;
+  const pityOn     = isPityEnabled();
+  const hardPity   = getHardPity();
+
+  showSlotMachine(() => {
+    // Run simulation after slot animation finishes
+    const { rolls: paidResult, pityTriggerCount } = simulateRolls(paidRolls, price, pityOn, hardPity);
+    const { rolls: freeResult } = simulateRolls(freeRolls, 0, pityOn, hardPity);
+    freeResult.forEach((r, i) => { r.rollNo = paidRolls + i + 1; });
+
+    lastResult = [...paidResult, ...freeResult];
+
+    renderResult(rates, totalRolls, price);
+
+    // Count-up stats
+    const counts = { SSR:0, SR:0, R:0, N:0 };
+    lastResult.forEach(r => counts[r.rarity]++);
+    countUp(document.getElementById('sv-rolls'), totalRolls, 800, 0);
+    countUp(document.getElementById('sv-ssr'), counts.SSR, 800, 0);
+    const paidCost = paidRolls * price;
+    if (paidCost > 0) countUp(document.getElementById('sv-cost'), paidCost, 800, 0, ' บ.');
+    else document.getElementById('sv-cost').textContent = '—';
+
+    // Update breakdown chips
+    document.getElementById('bd-paid').textContent  = paidRolls.toLocaleString();
+    document.getElementById('bd-total').textContent = totalRolls.toLocaleString();
+    document.getElementById('bd-free-chip').innerHTML = `🎁 Free: ${freeRolls.toLocaleString()}`;
+
+    // Bar chart
+    renderBarChart(rates, totalRolls);
+
+    // SSR card animation — pity-pulse > ssr-celebrate
+    const ssrCard = document.getElementById('ssr-stat-card');
+    if (ssrCard) {
+      ssrCard.style.animation = 'none';
+      requestAnimationFrame(() => {
+        ssrCard.style.animation = (pityOn && pityTriggerCount > 0)
+          ? 'pity-pulse 0.8s ease 3'
+          : counts.SSR >= 1 ? 'ssr-celebrate 0.7s ease 3' : '';
+      });
+    }
+
+    // Confetti if SSR ≥ 1
+    if (counts.SSR >= 1) triggerConfetti();
+
+    // History
+    pushHistory({ totalRolls, counts, totalCost: paidCost, ts: new Date() });
+  }); // end showSlotMachine callback
+};
+
+// ═══════════════════════════════════════════════
+// Bar Chart
+// ═══════════════════════════════════════════════
+function renderBarChart(rates, totalRolls) {
+  const counts = { SSR:0, SR:0, R:0, N:0 };
+  lastResult.forEach(r => counts[r.rarity]++);
+  const container = document.getElementById('bar-chart');
+  container.innerHTML = '';
+  const rarities = [['SSR','ssr'],['SR','sr'],['R','r'],['N','n']];
+  rarities.forEach(([rar, slug], i) => {
+    const expected = rates[rar];
+    const actual   = totalRolls > 0 ? (counts[rar] / totalRolls * 100) : 0;
+    const row = document.createElement('div');
+    row.className = 'chart-row';
+    row.innerHTML = `
+      <span class="chart-label chart-label-${slug}">${rar}</span>
+      <div class="chart-bars">
+        <div class="bar-track"><div class="bar-fill bar-expected bar-${slug}" id="bexp-${rar}" style="--w:0%;transition-delay:${i*90}ms"></div></div>
+        <div class="bar-track"><div class="bar-fill bar-actual   bar-${slug}" id="bact-${rar}" style="--w:0%;transition-delay:${i*90}ms"></div></div>
+      </div>
+      <span class="chart-pct">${actual.toFixed(1)}%</span>`;
+    container.appendChild(row);
+  });
+  // Animate widths after paint
+  setTimeout(() => {
+    rarities.forEach(([rar]) => {
+      const exp = rates[rar];
+      const act = totalRolls > 0 ? Math.min((counts[rar] / totalRolls * 100), 100) : 0;
+      document.getElementById('bexp-' + rar).style.setProperty('--w', exp + '%');
+      document.getElementById('bact-' + rar).style.setProperty('--w', act + '%');
+    });
+  }, 100);
+}
+
+// ═══════════════════════════════════════════════
+// History
+// ═══════════════════════════════════════════════
+const historyLog = [];
+
+function pushHistory(entry) {
+  historyLog.unshift(entry);
+  if (historyLog.length > 10) historyLog.pop();
+  renderHistory();
+  document.getElementById('history-section').classList.add('show');
+}
+
+function renderHistory() {
+  const container = document.getElementById('history-list');
+  if (historyLog.length === 0) {
+    container.innerHTML = '<div class="history-empty">ยังไม่มีประวัติ — กด Start Simulation เพื่อเริ่มสุ่ม 🎲</div>';
+    return;
+  }
+  container.innerHTML = '';
+  historyLog.forEach((entry, idx) => {
+    const pad = n => String(n).padStart(2,'0');
+    const t   = entry.ts;
+    const timeStr = `${pad(t.getHours())}:${pad(t.getMinutes())}:${pad(t.getSeconds())}`;
+    const div = document.createElement('div');
+    div.className = 'history-item';
+    div.innerHTML = `
+      <div class="history-left">
+        <span class="history-num">#${historyLog.length - idx}</span>
+        <span class="history-time">${timeStr}</span>
+      </div>
+      <div class="history-mid">
+        ${entry.totalRolls.toLocaleString()} rolls &nbsp;⭐${entry.counts.SSR} &nbsp;💜${entry.counts.SR} &nbsp;💙${entry.counts.R} &nbsp;◇${entry.counts.N}
+      </div>
+      <div class="history-right">฿${entry.totalCost.toLocaleString()}</div>`;
+    container.appendChild(div);
+  });
+}
+
+function clearHistory() {
+  historyLog.length = 0;
+  renderHistory();
+  document.getElementById('history-section').classList.remove('show');
+}
+
+// ═══════════════════════════════════════════════
+// Monte Carlo (pity-aware)
+// ═══════════════════════════════════════════════
+let lastPovResult = null;
+
+function validatePov() {
+  const errors = [];
+  const r = getRates();
+  const total = r.SSR + r.SR + r.R + r.N;
+  if (Math.abs(total - 100) >= 0.015)
+    errors.push('กรุณาแก้ Rate Settings ให้รวม 100% ก่อน');
+  if (items.length === 0)
+    errors.push('กรุณาเพิ่ม item อย่างน้อย 1 ชิ้น');
+
+  const budget   = parseFloat(document.getElementById('pov-budget').value);
+  const price    = parseFloat(document.getElementById('pov-price').value);
+  const simCount = parseInt(document.getElementById('pov-simcount').value);
+
+  if (isNaN(budget) || budget < 1) errors.push('กรุณาใส่งบที่ถูกต้อง (มากกว่า 0)');
+  if (isNaN(price)  || price  < 1) errors.push('กรุณาใส่ราคาต่อ roll ที่ถูกต้อง');
+  if (!isNaN(budget) && !isNaN(price) && budget < price)
+    errors.push(`งบ ${budget.toLocaleString()} บาท น้อยกว่าราคาต่อ roll ${price.toLocaleString()} บาท`);
+  if (isNaN(simCount) || simCount < 500)  errors.push('กรุณาใส่จำนวน simulation อย่างน้อย 500');
+  if (!isNaN(simCount) && simCount > 10000) errors.push('จำนวน simulation สูงสุด 10,000');
+
+  const box = document.getElementById('pov-err-box');
+  const btn = document.getElementById('btn-mc');
+  if (errors.length > 0) {
+    box.innerHTML = errors.map(e => '• ' + e).join('<br>');
+    box.classList.add('show');
+    btn.disabled = true;
+  } else {
+    box.classList.remove('show');
+    btn.disabled = false;
+  }
+  return errors.length === 0;
+}
+
+['pov-budget','pov-price','pov-simcount','fr-x','fr-y'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', validatePov);
+});
+document.getElementById('freeroll-toggle').addEventListener('change', validatePov);
+validatePov();
+
+function runOneSim(totalRolls, rates, pityOn, hardPity) {
+  const counts = { SSR:0, SR:0, R:0, N:0 };
+  let pityCounter = 0;
+  for (let i = 0; i < totalRolls; i++) {
+    pityCounter++;
+    let rarity = pickRarity(rates);
+    if (pityOn && pityCounter >= hardPity && rarity !== 'SSR') {
+      rarity = 'SSR'; pityCounter = 0;
+    } else if (rarity === 'SSR') {
+      pityCounter = 0;
+    }
+    counts[rarity]++;
+  }
+  return counts;
+}
+
+function runMonteCarlo() {
+  if (!validatePov()) return;
+
+  const budget   = parseFloat(document.getElementById('pov-budget').value);
+  const price    = parseFloat(document.getElementById('pov-price').value);
+  const simCount = parseInt(document.getElementById('pov-simcount').value);
+  const frX      = parseInt(document.getElementById('fr-x').value)  || 10;
+  const frY      = parseInt(document.getElementById('fr-y').value)  || 1;
+  const pityOn   = isPityEnabled();
+  const hardPity = getHardPity();
+
+  const paidRolls  = Math.floor(budget / price);
+  const freeRolls  = calcFreeRolls(paidRolls, frX, frY);
+  const totalRolls = paidRolls + freeRolls;
+  const rates      = getRates();
+
+  const loadEl = document.getElementById('pov-loading');
+  const btn    = document.getElementById('btn-mc');
+  document.getElementById('pov-loading-n').textContent = simCount.toLocaleString();
+  loadEl.classList.add('show');
+  document.getElementById('pov-result').classList.remove('show');
+  btn.disabled = true;
+
+  setTimeout(() => {
+    const results = [];
+    for (let s = 0; s < simCount; s++) {
+      results.push(runOneSim(totalRolls, rates, pityOn, hardPity));
+    }
+
+    const ssrCounts      = results.map(r => r.SSR);
+    const chanceAtLeast1 = (ssrCounts.filter(n => n >= 1).length / simCount * 100).toFixed(2);
+    const chance0        = (ssrCounts.filter(n => n === 0).length / simCount * 100).toFixed(2);
+    const avgSSR         = (ssrCounts.reduce((a,b) => a+b, 0) / simCount).toFixed(2);
+    const bestSSR        = Math.max(...ssrCounts);
+    const nonZero        = ssrCounts.filter(n => n > 0);
+    const worstSSR       = nonZero.length > 0 ? Math.min(...nonZero) : null;
+
+    lastPovResult = { budget, price, paidRolls, freeRolls, totalRolls, simCount,
+      chanceAtLeast1, chance0, avgSSR, bestSSR, worstSSR };
+
+    document.getElementById('pov-fixed-row').innerHTML =
+      `💳 Paid Rolls: <b>${paidRolls.toLocaleString()}</b>` +
+      ` &nbsp;|&nbsp; 🎁 Free Rolls: <b>${freeRolls.toLocaleString()}</b>` +
+      ` &nbsp;|&nbsp; 🎲 Total Rolls: <b>${totalRolls.toLocaleString()}</b>` +
+      ` &nbsp;|&nbsp; 🔄 Simulations: <b>${simCount.toLocaleString()}</b>`;
+
+    document.getElementById('ps-chance1').textContent    = chanceAtLeast1 + '%';
+    document.getElementById('ps-chance0').textContent    = chance0 + '%';
+    document.getElementById('ps-avg').textContent        = avgSSR;
+    document.getElementById('ps-best').textContent       = bestSSR;
+    document.getElementById('ps-worst').textContent      = worstSSR !== null ? worstSSR : 'ทุกรอบไม่ได้เลย';
+    document.getElementById('ps-totalrolls').textContent = totalRolls.toLocaleString() + ' rolls';
+
+    const pct = parseFloat(chanceAtLeast1);
+    let verdict = pct >= 80 ? '— โอกาสสูงมาก ✨'
+                : pct >= 50 ? '— โอกาสพอสมควร'
+                : pct >= 20 ? '— โอกาสน้อย ระวังด้วยนะ ⚠️'
+                :             '— โอกาสน้อยมาก 😢 ลองเพิ่มงบดู';
+
+    document.getElementById('pov-insight').innerHTML =
+      `เติม <strong>${budget.toLocaleString()} บาท</strong> → ได้ <strong>${totalRolls.toLocaleString()} rolls</strong> ต่อรอบ<br>` +
+      `โอกาสได้ SSR อย่างน้อย 1 ตัว ≈ <strong>${chanceAtLeast1}%</strong> ${verdict}`;
+
+    loadEl.classList.remove('show');
+    btn.disabled = false;
+    document.getElementById('pov-result').classList.add('show');
+    document.getElementById('pov-result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 10);
+}
+
+// ═══════════════════════════════════════════════
+// POV CSV Export
+// ═══════════════════════════════════════════════
+function exportPovCSV() {
+  if (!lastPovResult) return;
+  const d = lastPovResult;
+  const BOM    = '﻿';
+  const header = 'Budget,Price/Roll,Paid Rolls,Free Rolls,Total Rolls,Simulation Count,Chance>=1SSR%,Chance0SSR%,Avg SSR,Best SSR,Worst SSR(non-zero)\r\n';
+  const row    = `${d.budget},${d.price},${d.paidRolls},${d.freeRolls},${d.totalRolls},${d.simCount},${d.chanceAtLeast1},${d.chance0},${d.avgSSR},${d.bestSSR},${d.worstSSR !== null ? d.worstSSR : 'N/A'}`;
+  const blob   = new Blob([BOM + header + row], { type: 'text/csv;charset=utf-8;' });
+  const url    = URL.createObjectURL(blob);
+  const a      = document.createElement('a');
+  const now    = new Date();
+  const pad    = n => String(n).padStart(2,'0');
+  const ts     = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}-${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
+  a.href = url; a.download = `gacha-pov-${ts}.csv`; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+// ═══════════════════════════════════════════════
+// Utils
+// ═══════════════════════════════════════════════
+// ═══════════════════════════════════════════════
+// Count-Up
+// ═══════════════════════════════════════════════
+function countUp(el, target, duration, decimals, suffix) {
+  duration = duration || 800;
+  decimals = decimals || 0;
+  suffix   = suffix   || '';
+  const startTime = Date.now();
+  const tick = () => {
+    const elapsed  = Date.now() - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    const eased    = 1 - Math.pow(1 - progress, 3);
+    const current  = eased * target;
+    el.textContent = (decimals > 0 ? current.toFixed(decimals) : Math.round(current).toLocaleString()) + suffix;
+    if (progress < 1) requestAnimationFrame(tick);
+    else el.textContent = (decimals > 0 ? target.toFixed(decimals) : target.toLocaleString()) + suffix;
+  };
+  requestAnimationFrame(tick);
+}
+
+// ═══════════════════════════════════════════════
+// Slot Machine
+// ═══════════════════════════════════════════════
+function showSlotMachine(callback) {
+  const overlay   = document.getElementById('slot-overlay');
+  const badge     = document.getElementById('slot-badge');
+  const rarities  = ['SSR','SR','R','N'];
+  const intervals = [60, 60, 80, 100, 120, 150, 200, 280, 380];
+  let idx = 0;
+
+  overlay.style.display = 'flex';
+
+  function setBadge(rar) {
+    badge.className = `badge badge-${rar.toLowerCase()} slot-badge`;
+    badge.textContent = rar;
+    badge.style.animation = 'none';
+    void badge.offsetWidth;
+    badge.style.animation = 'badge-bounce 0.15s ease';
+  }
+
+  function nextFrame(step) {
+    if (step >= intervals.length) {
+      overlay.style.display = 'none';
+      callback();
+      return;
+    }
+    setBadge(rarities[idx % 4]);
+    idx++;
+    setTimeout(() => nextFrame(step + 1), intervals[step]);
+  }
+
+  nextFrame(0);
+}
+
+// ═══════════════════════════════════════════════
+// Confetti Burst
+// ═══════════════════════════════════════════════
+function triggerConfetti() {
+  const canvas  = document.getElementById('confetti-canvas');
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+  canvas.style.display = 'block';
+  const ctx    = canvas.getContext('2d');
+  const colors = ['#FDE047','#FF8FAB','#C084FC','#7DD3FC','#6EE7B7'];
+
+  const particles = Array.from({ length: 80 }, () => ({
+    x: Math.random() * canvas.width,
+    y: -10,
+    vx: (Math.random() - 0.5) * 5,
+    vy: Math.random() * 3 + 2,
+    gravity: 0.15,
+    rotation: Math.random() * 360,
+    rotSpeed: (Math.random() - 0.5) * 6,
+    size: 6 + Math.random() * 6,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    shape: Math.random() > 0.5 ? 'rect' : 'circle',
+  }));
+
+  let raf;
+  const start = Date.now();
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.y += p.vy; p.vy += p.gravity;
+      p.x += p.vx; p.rotation += p.rotSpeed;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rotation * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      if (p.shape === 'rect') {
+        ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    });
+    if (Date.now() - start < 2500) {
+      raf = requestAnimationFrame(draw);
+    } else {
+      cancelAnimationFrame(raf);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      canvas.style.display = 'none';
+    }
+  }
+
+  raf = requestAnimationFrame(draw);
+}
+
+// ═══════════════════════════════════════════════
+// Utils
+// ═══════════════════════════════════════════════
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+<!-- Slot Machine Overlay -->
+<div id="slot-overlay">
+  <div class="slot-box">
+    <span class="badge badge-n slot-badge" id="slot-badge">N</span>
+    <div class="slot-title">กำลังสุ่ม...</div>
+  </div>
+</div>
+
+<!-- Confetti Canvas -->
+<canvas id="confetti-canvas" style="position:fixed;inset:0;width:100%;height:100%;z-index:998;pointer-events:none;display:none"></canvas>
+</body>
+</html>
